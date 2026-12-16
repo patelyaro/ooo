@@ -18,6 +18,7 @@ label{display:inline-flex;align-items:center;gap:4px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:3px 0}.row b{font-weight:600}
 #main{flex:1;min-height:0;display:flex}
 #left{width:230px;flex:none;display:flex;flex-direction:column;padding:8px;border-right:1px solid var(--bd);background:var(--card)}
+#left{overflow:hidden;transition:width .2s}#left.off{width:0;padding:0;border-right:0}#left.off *{visibility:hidden}
 #left .row{margin:4px 0}#left button{flex:1}#cf{width:100%}
 #clist{flex:1;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:4px}
 #clist label{display:flex;padding:2px 4px;border-radius:4px;cursor:pointer}#clist label:hover{background:var(--chip)}
@@ -34,7 +35,7 @@ label{display:inline-flex;align-items:center;gap:4px}
 #bot{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--card);border-top:1px solid var(--bd)}
 .bar{width:260px;height:10px;background:var(--chip);border-radius:5px;overflow:hidden;flex:none}.bar i{display:block;height:100%;width:0;background:#16a34a;transition:width .2s}
 #status{color:var(--mu)}
-@media (max-width:800px){#main{flex-direction:column}#left{width:auto;height:190px;border-right:0;border-bottom:1px solid var(--bd)}.bar{width:100px}}
+@media (max-width:800px){#main{flex-direction:column}#left{width:auto;height:190px;border-right:0;border-bottom:1px solid var(--bd);transition:none}#left.off{height:0;padding:0;border:0}.bar{width:100px}}
 </style>
 </head>
 <body>
@@ -52,6 +53,7 @@ label{display:inline-flex;align-items:center;gap:4px}
     <label><input type="radio" name="scope" value="all"> All countries</label>
     <label><input type="radio" name="scope" value="sel"> Selected countries (tick in left list)</label>
     <label><input type="radio" name="scope" value="one" checked> One country:</label><select id="one"></select>
+    <button id="tgl" title="Show / hide the country list">☰ Countries</button>
   </div>
   <div class="row">
     <b>Category filter:</b><select id="cat"></select>
@@ -73,7 +75,7 @@ label{display:inline-flex;align-items:center;gap:4px}
 </div>
 <div id="main">
   <div id="left">
-    <b>Countries (click to tick / untick)</b>
+    <div class="row" style="justify-content:space-between"><b>Countries (click to tick / untick)</b><button id="hide" title="Hide sidebar" style="flex:none">◀</button></div>
     <input id="cf" placeholder="Filter countries (Ctrl+F)">
     <div class="row"><button id="sall">Select all</button><button id="call">Clear all</button></div>
     <div id="clist"></div>
@@ -112,13 +114,19 @@ const scope=()=>document.querySelector("input[name=scope]:checked").value,setSco
 function drawList(){const f=$("cf").value.toLowerCase();
   $("clist").innerHTML=Object.entries(C).filter(([c,n])=>c.includes(f)||n.toLowerCase().includes(f))
    .map(([c,n])=>`<label><input type="checkbox" data-c="${c}"${selected.has(c)?" checked":""}> ${c.toUpperCase()} - ${esc(n)}</label>`).join("");
-  $("ccount").textContent=`${selected.size} of ${Object.keys(C).length} countries selected`}
+  $("ccount").textContent=`${selected.size} of ${Object.keys(C).length} countries selected`;
+  $("tgl").textContent=`☰ Countries (${selected.size})`}
 $("clist").onchange=e=>{const c=e.target.dataset.c;e.target.checked?selected.add(c):selected.delete(c);setScope("sel");drawList()};
 $("cf").oninput=drawList;
 $("sall").onclick=()=>{selected=new Set(Object.keys(C));setScope("sel");drawList()};
 $("call").onclick=()=>{selected=new Set();setScope("sel");drawList()};
 $("one").onchange=()=>setScope("one");
 drawList();
+function setSide(open){$("left").classList.toggle("off",!open);try{localStorage.setItem("side",open?"1":"0")}catch(e){}setTimeout(draw,250)}
+let sideOpen=false;try{sideOpen=localStorage.getItem("side")==="1"}catch(e){}
+setSide(sideOpen);
+$("tgl").onclick=()=>setSide($("left").classList.contains("off"));$("hide").onclick=()=>setSide(false);
+document.querySelectorAll("input[name=scope]").forEach(r=>r.onchange=()=>{if(scope()==="sel")setSide(true)});
 
 // ---------- Apple API ----------
 function jsonp(url){return new Promise(res=>{const n="cb"+Math.random().toString(36).slice(2),s=document.createElement("script");
@@ -250,7 +258,7 @@ addEventListener("keydown",e=>{const m=e.ctrlKey||e.metaKey;
   else if(e.key==="Escape")stopFlag=true;
   else if(m&&e.key==="s"){e.preventDefault();exportCsv()}
   else if(m&&e.key==="l"){e.preventDefault();$("term").focus();$("term").select()}
-  else if(m&&e.key==="f"){e.preventDefault();$("cf").focus()}
+  else if(m&&e.key==="f"){e.preventDefault();setSide(true);$("cf").focus()}
   else if(m&&e.key==="a"&&!typing()){e.preventDefault();sel=new Set(view);draw()}
   else if(m&&e.key==="c"&&!typing()&&sel.size&&!String(getSelection())){e.preventDefault();
     navigator.clipboard.writeText([...sel].map(r=>r.link).join("\n"));$("status").textContent=`Copied ${sel.size} link(s).`}});
