@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Store Finder</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#16181d;--mu:#6b7280;--ac:#0a7cff;--bd:#e3e5ea;--chip:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#eceef2;--mu:#9aa1ad;--ac:#4aa3ff;--bd:#2a2e38;--chip:#262a34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:900px;margin:auto}
+h1{font-size:20px;margin:4px 0 12px}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;min-width:0}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.row>input{flex:1 1 140px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+.opt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#clist{max-height:180px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:6px;margin-top:8px;display:none}
+#clist label{display:block;padding:2px 0}
+.bar{height:6px;background:var(--chip);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+#status{color:var(--mu);font-size:13px;margin:4px 0}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.card img,.card .ph{width:50px;height:50px;border-radius:22%;flex:none;background:var(--chip)}
+.card a{color:var(--tx);font-weight:600;text-decoration:none;word-break:break-word}.card a:hover{color:var(--ac)}
+.dev{color:var(--mu);font-size:13px}.meta{font-size:13px;color:var(--mu);margin-top:4px}
+.chip{display:inline-block;background:var(--chip);border-radius:20px;padding:1px 8px;font-size:12px;margin:4px 4px 0 0}
+.tag{color:var(--ac);font-weight:600}
+</style>
+</head>
+<body>
+<h1>App Store Finder</h1>
+<div class="row">
+  <input id="term" placeholder="Keyword (e.g. vidmate)" value="vidmate" enterkeyhint="search">
+  <input id="aid" placeholder="or App ID" inputmode="numeric">
+</div>
+<div class="row"><button class="p" id="go">Search</button><button id="stop" disabled>Stop</button><button id="csv">Export CSV</button></div>
+
+<details open><summary>Where to search</summary>
+  <div class="opt">
+    <select id="scope"><option value="all">All countries</option><option value="one" selected>One country</option><option value="sel">Selected countries</option></select>
+    <select id="one"></select>
+  </div>
+  <div id="clist"></div>
+  <div class="opt" id="cbtns" style="display:none"><button id="sall">Select all</button><button id="call">Clear all</button><input id="cfilter" placeholder="Filter countries"></div>
+  <div class="opt">Results per country <input id="limit" type="number" min="1" max="200" value="200" style="width:80px">
+    <label><input type="checkbox" id="must"> Name must contain keyword</label></div>
+</details>
+
+<details><summary>Filters &amp; sort</summary>
+  <div class="opt"><select id="cat"><option value="">All categories</option></select><select id="ctry"><option value="">All countries</option></select></div>
+  <div class="opt"><select id="dfield"><option value="release_date">Release date</option><option value="last_update">Last update</option></select>
+    <input id="from" type="date"><input id="to" type="date"></div>
+  <div class="opt"><select id="sort">
+    <option value="rank">Country / rank</option><option value="release_date">Newest release</option><option value="last_update">Latest update</option>
+    <option value="rating_count">Most ratings</option><option value="rating">Best rating</option><option value="app">Name A-Z</option></select></div>
+</details>
+
+<div class="bar"><i id="bar"></i></div>
+<div id="status">Ready.</div>
+<div id="out"></div>
+<div class="row"><button id="more" style="display:none;width:100%">Show more</button></div>
+
+<script>
+const C={"ae": "United Arab Emirates", "ag": "Antigua and Barbuda", "ai": "Anguilla", "al": "Albania", "am": "Armenia", "ao": "Angola", "ar": "Argentina", "at": "Austria", "au": "Australia", "az": "Azerbaijan", "bb": "Barbados", "be": "Belgium", "bf": "Burkina Faso", "bg": "Bulgaria", "bh": "Bahrain", "bj": "Benin", "bm": "Bermuda", "bn": "Brunei", "bo": "Bolivia", "br": "Brazil", "bs": "Bahamas", "bt": "Bhutan", "bw": "Botswana", "by": "Belarus", "bz": "Belize", "ca": "Canada", "cd": "Congo (DRC)", "cg": "Congo (Republic)", "ch": "Switzerland", "ci": "Cote d'Ivoire", "cl": "Chile", "cm": "Cameroon", "cn": "China", "co": "Colombia", "cr": "Costa Rica", "cv": "Cape Verde", "cy": "Cyprus", "cz": "Czech Republic", "de": "Germany", "dk": "Denmark", "dm": "Dominica", "do": "Dominican Republic", "dz": "Algeria", "ec": "Ecuador", "ee": "Estonia", "eg": "Egypt", "es": "Spain", "fi": "Finland", "fj": "Fiji", "fm": "Micronesia", "fr": "France", "ga": "Gabon", "gb": "United Kingdom", "gd": "Grenada", "ge": "Georgia", "gh": "Ghana", "gm": "Gambia", "gr": "Greece", "gt": "Guatemala", "gw": "Guinea-Bissau", "gy": "Guyana", "hk": "Hong Kong", "hn": "Honduras", "hr": "Croatia", "hu": "Hungary", "id": "Indonesia", "ie": "Ireland", "il": "Israel", "in": "India", "iq": "Iraq", "is": "Iceland", "it": "Italy", "jm": "Jamaica", "jo": "Jordan", "jp": "Japan", "ke": "Kenya", "kg": "Kyrgyzstan", "kh": "Cambodia", "kn": "St. Kitts and Nevis", "kr": "South Korea", "kw": "Kuwait", "ky": "Cayman Islands", "kz": "Kazakhstan", "la": "Laos", "lb": "Lebanon", "lc": "St. Lucia", "lk": "Sri Lanka", "lr": "Liberia", "lt": "Lithuania", "lu": "Luxembourg", "lv": "Latvia", "ly": "Libya", "ma": "Morocco", "md": "Moldova", "me": "Montenegro", "mg": "Madagascar", "mk": "North Macedonia", "ml": "Mali", "mm": "Myanmar", "mn": "Mongolia", "mo": "Macao", "mr": "Mauritania", "ms": "Montserrat", "mt": "Malta", "mu": "Mauritius", "mv": "Maldives", "mw": "Malawi", "mx": "Mexico", "my": "Malaysia", "mz": "Mozambique", "na": "Namibia", "ne": "Niger", "ng": "Nigeria", "ni": "Nicaragua", "nl": "Netherlands", "no": "Norway", "np": "Nepal", "nz": "New Zealand", "om": "Oman", "pa": "Panama", "pe": "Peru", "pg": "Papua New Guinea", "ph": "Philippines", "pk": "Pakistan", "pl": "Poland", "pt": "Portugal", "pw": "Palau", "py": "Paraguay", "qa": "Qatar", "ro": "Romania", "rs": "Serbia", "ru": "Russia", "rw": "Rwanda", "sa": "Saudi Arabia", "sb": "Solomon Islands", "sc": "Seychelles", "se": "Sweden", "sg": "Singapore", "si": "Slovenia", "sk": "Slovakia", "sl": "Sierra Leone", "sn": "Senegal", "sr": "Suriname", "st": "Sao Tome and Principe", "sv": "El Salvador", "sz": "Eswatini", "tc": "Turks and Caicos", "td": "Chad", "th": "Thailand", "tj": "Tajikistan", "tm": "Turkmenistan", "tn": "Tunisia", "to": "Tonga", "tr": "Turkiye", "tt": "Trinidad and Tobago", "tw": "Taiwan", "tz": "Tanzania", "ua": "Ukraine", "ug": "Uganda", "us": "United States", "uy": "Uruguay", "uz": "Uzbekistan", "vc": "St. Vincent and Grenadines", "ve": "Venezuela", "vg": "British Virgin Islands", "vn": "Vietnam", "vu": "Vanuatu", "xk": "Kosovo", "ye": "Yemen", "za": "South Africa", "zm": "Zambia", "zw": "Zimbabwe"};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let all=[],view=[],shown=60,stopFlag=false,selected=new Set(Object.keys(C)),running=false;
+
+// ---- country pickers ----
+$("one").innerHTML=Object.entries(C).map(([c,n])=>`<option value="${c}"${c==="us"?" selected":""}>${c.toUpperCase()} - ${esc(n)}</option>`).join("");
+function drawList(){const f=$("cfilter").value.toLowerCase();
+  $("clist").innerHTML=Object.entries(C).filter(([c,n])=>c.includes(f)||n.toLowerCase().includes(f))
+   .map(([c,n])=>`<label><input type="checkbox" data-c="${c}"${selected.has(c)?" checked":""}> ${c.toUpperCase()} - ${esc(n)}</label>`).join("");}
+$("clist").onchange=e=>{const c=e.target.dataset.c;e.target.checked?selected.add(c):selected.delete(c)};
+$("cfilter").oninput=drawList;
+$("sall").onclick=()=>{selected=new Set(Object.keys(C));drawList()};
+$("call").onclick=()=>{selected=new Set();drawList()};
+$("scope").onchange=()=>{const s=$("scope").value==="sel";$("clist").style.display=$("cbtns").style.display=s?"":"none";$("one").style.display=$("scope").value==="one"?"":"none";if(s)drawList()};
+$("one").onchange=()=>$("scope").value="one";
+$("scope").onchange();
+
+// ---- Apple API (fetch, falls back to JSONP) ----
+function jsonp(url){return new Promise(res=>{const n="cb"+Math.random().toString(36).slice(2),s=document.createElement("script");
+  const done=d=>{delete window[n];s.remove();res(d)};window[n]=done;s.onerror=()=>done(null);setTimeout(()=>done(null),15000);
+  s.src=url+"&callback="+n;document.head.appendChild(s)})}
+async function getJSON(url){for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return await r.json()}catch(e){}await sleep(1200*(i+1))}return jsonp(url)}
+async function query(code,term,id,limit){
+  const u=id?"https://itunes.apple.com/lookup?"+new URLSearchParams({id,country:code}):
+    "https://itunes.apple.com/search?"+new URLSearchParams({term,country:code,entity:"software",limit});
+  const d=await getJSON(u);
+  return((d&&d.results)||[]).map((a,i)=>({rank:i+1,country_code:code.toUpperCase(),country:code.toUpperCase()+" - "+(C[code]||""),
+    app:a.trackName||"",developer:a.sellerName||a.artistName||"",categories:(a.genres||[]).join(", "),
+    release_date:(a.releaseDate||"").slice(0,10),last_update:(a.currentVersionReleaseDate||"").slice(0,10),version:a.version||"",
+    rating:Math.round((a.averageUserRating||0)*100)/100,rating_count:a.userRatingCount||0,app_id:a.trackId||"",
+    link:(a.trackViewUrl||"").split("?")[0],icon_url:(a.artworkUrl100||a.artworkUrl60||"").replace(/^http:/,"https:")}))}
+
+// ---- search ----
+async function start(){
+  if(running)return;
+  const term=$("term").value.trim(),id=$("aid").value.trim();
+  if(!term&&!id){alert("Type a keyword or an App ID.");return}
+  const sc=$("scope").value;
+  const codes=sc==="all"?Object.keys(C):sc==="one"?[$("one").value]:[...selected].sort();
+  if(!codes.length){alert("Tick at least one country.");return}
+  const limit=Math.min(200,Math.max(1,+$("limit").value||200));
+  all=[];stopFlag=false;running=true;$("go").disabled=true;$("stop").disabled=false;$("out").innerHTML="";
+  let next=0,done=0;
+  const worker=async()=>{while(!stopFlag&&next<codes.length){const c=codes[next++];let rows=await query(c,term,id,limit);
+    if($("must").checked&&term&&!id)rows=rows.filter(r=>r.app.toLowerCase().includes(term.toLowerCase()));
+    all.push(...rows);done++;$("bar").style.width=done/codes.length*100+"%";
+    $("status").textContent=`Checked ${done}/${codes.length} countries - ${all.length} results`;
+    if(done%5===0)render()}};
+  await Promise.all([1,2,3,4].map(worker));
+  running=false;$("go").disabled=false;$("stop").disabled=true;
+  fillFilters();render();
+  $("status").textContent=`Done. ${view.length} of ${all.length} results, ${new Set(all.map(r=>r.country_code)).size} countries.`;
+}
+function fillFilters(){
+  const cats=[...new Set(all.flatMap(r=>r.categories.split(", ").filter(Boolean)))].sort();
+  $("cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("ctry").innerHTML='<option value="">All countries</option>'+[...new Set(all.map(r=>r.country))].sort().map(c=>`<option>${esc(c)}</option>`).join("");}
+
+// ---- show ----
+function render(){
+  const cat=$("cat").value,ct=$("ctry").value,df=$("dfield").value,f=$("from").value,t=$("to").value,s=$("sort").value;
+  view=all.filter(r=>(!cat||r.categories.split(", ").includes(cat))&&(!ct||r.country===ct)&&
+    (!(f||t)||(r[df]&&(!f||r[df]>=f)&&(!t||r[df]<=t))));
+  const num=["rating_count","rating"],dates=["release_date","last_update"];
+  view.sort((a,b)=>s==="rank"?(a.country_code.localeCompare(b.country_code)||a.rank-b.rank):
+    s==="app"?a.app.localeCompare(b.app):num.includes(s)?b[s]-a[s]:(b[s]||"").localeCompare(a[s]||""));
+  $("out").innerHTML=view.slice(0,shown).map(r=>`<div class="card">
+    ${r.icon_url?`<img src="${esc(r.icon_url)}" loading="lazy" alt="">`:'<div class="ph"></div>'}
+    <div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.app)}</a>
+    <div class="dev">${esc(r.developer)}</div>
+    <div>${r.categories.split(", ").filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
+    <div class="meta"><span class="tag">${esc(r.country)}</span> #${r.rank} · ★${r.rating} (${r.rating_count.toLocaleString()}) · v${esc(r.version)}<br>
+    Released ${esc(r.release_date)} · Updated ${esc(r.last_update)}</div></div></div>`).join("");
+  $("more").style.display=view.length>shown?"":"none";
+  $("more").textContent=`Show more (${view.length-shown} left)`;
+  if(!running)$("status").textContent=`Showing ${view.length} of ${all.length} results.`;
+}
+$("more").onclick=()=>{shown+=60;render()};
+["cat","ctry","dfield","from","to","sort"].forEach(i=>$(i).onchange=()=>{shown=60;render()});
+$("go").onclick=start;$("stop").onclick=()=>stopFlag=true;
+$("term").onkeydown=$("aid").onkeydown=e=>{if(e.key==="Enter")start()};
+
+// ---- CSV ----
+$("csv").onclick=()=>{
+  if(!view.length){alert("Run a search first.");return}
+  const keys=Object.keys(view[0]),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv="\ufeff"+[keys.join(",")].concat(view.map(r=>keys.map(k=>q(r[k])).join(","))).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download=($("term").value.trim()||"apps")+".csv";a.click();};
+</script>
+</body>
+</html>
