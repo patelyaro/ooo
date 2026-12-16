@@ -4,85 +4,123 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App Store Finder</title>
+<meta name="description" content="Search the App Store in every country: icons, developer, categories, ratings, dates, links and optional install estimates.">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#16181d;--mu:#6b7280;--ac:#0a7cff;--bd:#e3e5ea;--chip:#eef1f6}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#eceef2;--mu:#9aa1ad;--ac:#4aa3ff;--bd:#2a2e38;--chip:#262a34}}
+:root{--bg:#f1f2f5;--card:#fff;--tx:#16181d;--mu:#6b7280;--ac:#0a7cff;--bd:#dcdfe6;--chip:#eef1f6;--sel:#dbeafe;--hd:#e9ecf2}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#eceef2;--mu:#9aa1ad;--ac:#4aa3ff;--bd:#2a2e38;--chip:#262a34;--sel:#1e3a5f;--hd:#232733}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:900px;margin:auto}
-h1{font-size:20px;margin:4px 0 12px}
-input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;min-width:0}
-button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-button:disabled{opacity:.5}
-.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.row>input{flex:1 1 140px}
-details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:8px}
-summary{cursor:pointer;font-weight:600}
-.opt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-#clist{max-height:180px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:6px;margin-top:8px;display:none}
-#clist label{display:block;padding:2px 0}
-.bar{height:6px;background:var(--chip);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
-#status{color:var(--mu);font-size:13px;margin:4px 0}
-.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
-.card img,.card .ph{width:50px;height:50px;border-radius:22%;flex:none;background:var(--chip)}
-.card a{color:var(--tx);font-weight:600;text-decoration:none;word-break:break-word}.card a:hover{color:var(--ac)}
-.dev{color:var(--mu);font-size:13px}.meta{font-size:13px;color:var(--mu);margin-top:4px}
-.chip{display:inline-block;background:var(--chip);border-radius:20px;padding:1px 8px;font-size:12px;margin:4px 4px 0 0}
-.tag{color:var(--ac);font-weight:600}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;min-width:0}
+button{cursor:pointer}button:hover{border-color:var(--ac)}button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button:disabled{opacity:.45;cursor:default}
+label{display:inline-flex;align-items:center;gap:4px}
+#top{background:var(--card);border-bottom:1px solid var(--bd);padding:6px 10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:3px 0}.row b{font-weight:600}
+#main{flex:1;min-height:0;display:flex}
+#left{width:230px;flex:none;display:flex;flex-direction:column;padding:8px;border-right:1px solid var(--bd);background:var(--card)}
+#left .row{margin:4px 0}#left button{flex:1}#cf{width:100%}
+#clist{flex:1;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:4px}
+#clist label{display:flex;padding:2px 4px;border-radius:4px;cursor:pointer}#clist label:hover{background:var(--chip)}
+#wrap{flex:1;min-width:0;overflow:auto;position:relative;background:var(--card)}
+#hdr{position:sticky;top:0;z-index:2;display:flex;background:var(--hd);border-bottom:1px solid var(--bd)}
+#rows{position:relative}
+.c{flex:none;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.h{padding:8px;font-weight:600;cursor:pointer;user-select:none;text-align:center}.h:hover{color:var(--ac)}
+.r{position:absolute;left:0;display:flex;align-items:center;border-bottom:1px solid var(--bd);cursor:default}
+.r:hover{background:var(--chip)}.r.sel{background:var(--sel)}
+.r img{width:50px;height:50px;border-radius:22%;display:block;margin:auto;background:var(--chip)}
+.r a{color:var(--ac);text-decoration:none}
+#empty{padding:40px;text-align:center;color:var(--mu)}
+#bot{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--card);border-top:1px solid var(--bd)}
+.bar{width:260px;height:10px;background:var(--chip);border-radius:5px;overflow:hidden;flex:none}.bar i{display:block;height:100%;width:0;background:#16a34a;transition:width .2s}
+#status{color:var(--mu)}
+@media (max-width:800px){#main{flex-direction:column}#left{width:auto;height:190px;border-right:0;border-bottom:1px solid var(--bd)}.bar{width:100px}}
 </style>
 </head>
 <body>
-<h1>App Store Finder</h1>
-<div class="row">
-  <input id="term" placeholder="Keyword (e.g. vidmate)" value="vidmate" enterkeyhint="search">
-  <input id="aid" placeholder="or App ID" inputmode="numeric">
-</div>
-<div class="row"><button class="p" id="go">Search</button><button id="stop" disabled>Stop</button><button id="csv">Export CSV</button></div>
-
-<details open><summary>Where to search</summary>
-  <div class="opt">
-    <select id="scope"><option value="all">All countries</option><option value="one" selected>One country</option><option value="sel">Selected countries</option></select>
-    <select id="one"></select>
+<div id="top">
+  <div class="row">
+    <b>Keyword:</b><input id="term" value="vidmate" size="24" enterkeyhint="search">
+    <b>or App ID:</b><input id="aid" size="14" inputmode="numeric">
+    <b>Results/country:</b><input id="limit" type="number" min="1" max="200" value="200" style="width:70px">
+    <label><input type="checkbox" id="must"> Name must contain keyword</label>
+    <button class="p" id="go">Search (Enter)</button><button id="stop" disabled>Stop (Esc)</button>
+    <button id="csv">Export CSV (Ctrl+S)</button><button id="clr">Clear results</button><button id="rst">Reset all</button>
   </div>
-  <div id="clist"></div>
-  <div class="opt" id="cbtns" style="display:none"><button id="sall">Select all</button><button id="call">Clear all</button><input id="cfilter" placeholder="Filter countries"></div>
-  <div class="opt">Results per country <input id="limit" type="number" min="1" max="200" value="200" style="width:80px">
-    <label><input type="checkbox" id="must"> Name must contain keyword</label></div>
-</details>
-
-<details><summary>Filters &amp; sort</summary>
-  <div class="opt"><select id="cat"><option value="">All categories</option></select><select id="ctry"><option value="">All countries</option></select></div>
-  <div class="opt"><select id="dfield"><option value="release_date">Release date</option><option value="last_update">Last update</option></select>
-    <input id="from" type="date"><input id="to" type="date"></div>
-  <div class="opt"><select id="sort">
-    <option value="rank">Country / rank</option><option value="release_date">Newest release</option><option value="last_update">Latest update</option>
-    <option value="rating_count">Most ratings</option><option value="rating">Best rating</option><option value="app">Name A-Z</option></select></div>
-</details>
-
-<div class="bar"><i id="bar"></i></div>
-<div id="status">Ready.</div>
-<div id="out"></div>
-<div class="row"><button id="more" style="display:none;width:100%">Show more</button></div>
+  <div class="row">
+    <b>Search in:</b>
+    <label><input type="radio" name="scope" value="all"> All countries</label>
+    <label><input type="radio" name="scope" value="sel"> Selected countries (tick in left list)</label>
+    <label><input type="radio" name="scope" value="one" checked> One country:</label><select id="one"></select>
+  </div>
+  <div class="row">
+    <b>Category filter:</b><select id="cat"></select>
+    <b>Country filter:</b><select id="ctry"></select>
+    <button id="rf">Reset filters</button><span style="color:var(--mu)">(filters fill after the search finishes)</span>
+  </div>
+  <div class="row">
+    <b>Date filter:</b><select id="dfield"><option value="release_date">Release date</option><option value="last_update">Last update</option></select>
+    From <input id="from" type="date"> To <input id="to" type="date">
+    Quick: <select id="quick"></select>
+    <button id="apply">Apply</button><button id="cd">Clear dates</button>
+  </div>
+  <div class="row">
+    <b>ASOSpy API key:</b><input id="key" type="password" size="34" autocomplete="off">
+    <label><input type="checkbox" id="rem" checked> Remember (this browser only)</label>
+    <button id="inst">Get installs for shown apps</button>
+    <span style="color:var(--mu)">(adds Total / Daily / Monthly installs - worldwide estimates)</span>
+  </div>
+</div>
+<div id="main">
+  <div id="left">
+    <b>Countries (click to tick / untick)</b>
+    <input id="cf" placeholder="Filter countries (Ctrl+F)">
+    <div class="row"><button id="sall">Select all</button><button id="call">Clear all</button></div>
+    <div id="clist"></div>
+    <div id="ccount" style="color:var(--mu);margin-top:4px"></div>
+  </div>
+  <div id="wrap"><div id="hdr"></div><div id="rows"></div><div id="empty">Type a keyword and press Search.</div></div>
+</div>
+<div id="bot"><div class="bar"><i id="bar"></i></div><span id="status">Ready. Tip: click a column heading to sort.</span></div>
 
 <script>
 const C={"ae": "United Arab Emirates", "ag": "Antigua and Barbuda", "ai": "Anguilla", "al": "Albania", "am": "Armenia", "ao": "Angola", "ar": "Argentina", "at": "Austria", "au": "Australia", "az": "Azerbaijan", "bb": "Barbados", "be": "Belgium", "bf": "Burkina Faso", "bg": "Bulgaria", "bh": "Bahrain", "bj": "Benin", "bm": "Bermuda", "bn": "Brunei", "bo": "Bolivia", "br": "Brazil", "bs": "Bahamas", "bt": "Bhutan", "bw": "Botswana", "by": "Belarus", "bz": "Belize", "ca": "Canada", "cd": "Congo (DRC)", "cg": "Congo (Republic)", "ch": "Switzerland", "ci": "Cote d'Ivoire", "cl": "Chile", "cm": "Cameroon", "cn": "China", "co": "Colombia", "cr": "Costa Rica", "cv": "Cape Verde", "cy": "Cyprus", "cz": "Czech Republic", "de": "Germany", "dk": "Denmark", "dm": "Dominica", "do": "Dominican Republic", "dz": "Algeria", "ec": "Ecuador", "ee": "Estonia", "eg": "Egypt", "es": "Spain", "fi": "Finland", "fj": "Fiji", "fm": "Micronesia", "fr": "France", "ga": "Gabon", "gb": "United Kingdom", "gd": "Grenada", "ge": "Georgia", "gh": "Ghana", "gm": "Gambia", "gr": "Greece", "gt": "Guatemala", "gw": "Guinea-Bissau", "gy": "Guyana", "hk": "Hong Kong", "hn": "Honduras", "hr": "Croatia", "hu": "Hungary", "id": "Indonesia", "ie": "Ireland", "il": "Israel", "in": "India", "iq": "Iraq", "is": "Iceland", "it": "Italy", "jm": "Jamaica", "jo": "Jordan", "jp": "Japan", "ke": "Kenya", "kg": "Kyrgyzstan", "kh": "Cambodia", "kn": "St. Kitts and Nevis", "kr": "South Korea", "kw": "Kuwait", "ky": "Cayman Islands", "kz": "Kazakhstan", "la": "Laos", "lb": "Lebanon", "lc": "St. Lucia", "lk": "Sri Lanka", "lr": "Liberia", "lt": "Lithuania", "lu": "Luxembourg", "lv": "Latvia", "ly": "Libya", "ma": "Morocco", "md": "Moldova", "me": "Montenegro", "mg": "Madagascar", "mk": "North Macedonia", "ml": "Mali", "mm": "Myanmar", "mn": "Mongolia", "mo": "Macao", "mr": "Mauritania", "ms": "Montserrat", "mt": "Malta", "mu": "Mauritius", "mv": "Maldives", "mw": "Malawi", "mx": "Mexico", "my": "Malaysia", "mz": "Mozambique", "na": "Namibia", "ne": "Niger", "ng": "Nigeria", "ni": "Nicaragua", "nl": "Netherlands", "no": "Norway", "np": "Nepal", "nz": "New Zealand", "om": "Oman", "pa": "Panama", "pe": "Peru", "pg": "Papua New Guinea", "ph": "Philippines", "pk": "Pakistan", "pl": "Poland", "pt": "Portugal", "pw": "Palau", "py": "Paraguay", "qa": "Qatar", "ro": "Romania", "rs": "Serbia", "ru": "Russia", "rw": "Rwanda", "sa": "Saudi Arabia", "sb": "Solomon Islands", "sc": "Seychelles", "se": "Sweden", "sg": "Singapore", "si": "Slovenia", "sk": "Slovakia", "sl": "Sierra Leone", "sn": "Senegal", "sr": "Suriname", "st": "Sao Tome and Principe", "sv": "El Salvador", "sz": "Eswatini", "tc": "Turks and Caicos", "td": "Chad", "th": "Thailand", "tj": "Tajikistan", "tm": "Turkmenistan", "tn": "Tunisia", "to": "Tonga", "tr": "Turkiye", "tt": "Trinidad and Tobago", "tw": "Taiwan", "tz": "Tanzania", "ua": "Ukraine", "ug": "Uganda", "us": "United States", "uy": "Uruguay", "uz": "Uzbekistan", "vc": "St. Vincent and Grenadines", "ve": "Venezuela", "vg": "British Virgin Islands", "vn": "Vietnam", "vu": "Vanuatu", "xk": "Kosovo", "ye": "Yemen", "za": "South Africa", "zm": "Zambia", "zw": "Zimbabwe"};
-const $=id=>document.getElementById(id);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let all=[],view=[],shown=60,stopFlag=false,selected=new Set(Object.keys(C)),running=false;
+const fmt=v=>v===""||v==null?"":typeof v==="number"?v.toLocaleString():v;
+const RH=58;
+const COLS=[["icon","Icon",70,r=>r.icon_url?`<img src="${esc(r.icon_url)}" loading="lazy" alt="">`:""],
+["country","Country",165],["rank","#",50],["app","Title",230],["developer","Developer",175],["categories","Categories",200],
+["release_date","Date (release)",110],["last_update","Last update",100],["version","Version",80],["rating","Rating (avg)",95],
+["rating_count","Total ratings",100,r=>fmt(r.rating_count)],["installs","Total installs",105,r=>fmt(r.installs)],
+["daily_installs","Daily installs",100,r=>fmt(r.daily_installs)],["monthly_installs","Monthly installs",115,r=>fmt(r.monthly_installs)],
+["link","App link",330,r=>`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>`]];
+const TW=COLS.reduce((s,c)=>s+c[2],0);
+let all=[],view=[],sel=new Set(),selected=new Set(["us"]),sk=null,dir=1,running=false,stopFlag=false,last=-1,timer=null;
 
-// ---- country pickers ----
+// ---------- setup ----------
 $("one").innerHTML=Object.entries(C).map(([c,n])=>`<option value="${c}"${c==="us"?" selected":""}>${c.toUpperCase()} - ${esc(n)}</option>`).join("");
-function drawList(){const f=$("cfilter").value.toLowerCase();
-  $("clist").innerHTML=Object.entries(C).filter(([c,n])=>c.includes(f)||n.toLowerCase().includes(f))
-   .map(([c,n])=>`<label><input type="checkbox" data-c="${c}"${selected.has(c)?" checked":""}> ${c.toUpperCase()} - ${esc(n)}</label>`).join("");}
-$("clist").onchange=e=>{const c=e.target.dataset.c;e.target.checked?selected.add(c):selected.delete(c)};
-$("cfilter").oninput=drawList;
-$("sall").onclick=()=>{selected=new Set(Object.keys(C));drawList()};
-$("call").onclick=()=>{selected=new Set();drawList()};
-$("scope").onchange=()=>{const s=$("scope").value==="sel";$("clist").style.display=$("cbtns").style.display=s?"":"none";$("one").style.display=$("scope").value==="one"?"":"none";if(s)drawList()};
-$("one").onchange=()=>$("scope").value="one";
-$("scope").onchange();
+$("quick").innerHTML=["Any date","Last 30 days","Last 6 months","Last 1 year","This year","Older than 1 year"]
+ .concat(Array.from({length:new Date().getFullYear()-2007},(_,i)=>"Year "+(new Date().getFullYear()-1-i))).map(v=>`<option>${v}</option>`).join("");
+$("hdr").style.width=$("rows").style.width=TW+"px";
+function drawHdr(){$("hdr").innerHTML=COLS.map(c=>`<div class="c h" data-k="${c[0]}" style="width:${c[2]}px">${c[1]}${sk===c[0]?(dir>0?" ▲":" ▼"):""}</div>`).join("")}
+drawHdr();
+$("hdr").onclick=e=>{const k=e.target.dataset.k;if(!k||k==="icon")return;dir=sk===k?-dir:1;sk=k;drawHdr();refresh()};
+const scope=()=>document.querySelector("input[name=scope]:checked").value,setScope=v=>document.querySelector(`input[name=scope][value=${v}]`).checked=true;
 
-// ---- Apple API (fetch, falls back to JSONP) ----
+// ---------- country list ----------
+function drawList(){const f=$("cf").value.toLowerCase();
+  $("clist").innerHTML=Object.entries(C).filter(([c,n])=>c.includes(f)||n.toLowerCase().includes(f))
+   .map(([c,n])=>`<label><input type="checkbox" data-c="${c}"${selected.has(c)?" checked":""}> ${c.toUpperCase()} - ${esc(n)}</label>`).join("");
+  $("ccount").textContent=`${selected.size} of ${Object.keys(C).length} countries selected`}
+$("clist").onchange=e=>{const c=e.target.dataset.c;e.target.checked?selected.add(c):selected.delete(c);setScope("sel");drawList()};
+$("cf").oninput=drawList;
+$("sall").onclick=()=>{selected=new Set(Object.keys(C));setScope("sel");drawList()};
+$("call").onclick=()=>{selected=new Set();setScope("sel");drawList()};
+$("one").onchange=()=>setScope("one");
+drawList();
+
+// ---------- Apple API ----------
 function jsonp(url){return new Promise(res=>{const n="cb"+Math.random().toString(36).slice(2),s=document.createElement("script");
   const done=d=>{delete window[n];s.remove();res(d)};window[n]=done;s.onerror=()=>done(null);setTimeout(()=>done(null),15000);
   s.src=url+"&callback="+n;document.head.appendChild(s)})}
@@ -94,66 +132,128 @@ async function query(code,term,id,limit){
   return((d&&d.results)||[]).map((a,i)=>({rank:i+1,country_code:code.toUpperCase(),country:code.toUpperCase()+" - "+(C[code]||""),
     app:a.trackName||"",developer:a.sellerName||a.artistName||"",categories:(a.genres||[]).join(", "),
     release_date:(a.releaseDate||"").slice(0,10),last_update:(a.currentVersionReleaseDate||"").slice(0,10),version:a.version||"",
-    rating:Math.round((a.averageUserRating||0)*100)/100,rating_count:a.userRatingCount||0,app_id:a.trackId||"",
-    link:(a.trackViewUrl||"").split("?")[0],icon_url:(a.artworkUrl100||a.artworkUrl60||"").replace(/^http:/,"https:")}))}
+    rating:Math.round((a.averageUserRating||0)*100)/100,rating_count:a.userRatingCount||0,installs:"",daily_installs:"",monthly_installs:"",
+    app_id:a.trackId||"",link:(a.trackViewUrl||"").split("?")[0],icon_url:(a.artworkUrl100||a.artworkUrl60||"").replace(/^http:/,"https:")}))}
 
-// ---- search ----
+// ---------- search ----------
 async function start(){
   if(running)return;
   const term=$("term").value.trim(),id=$("aid").value.trim();
   if(!term&&!id){alert("Type a keyword or an App ID.");return}
-  const sc=$("scope").value;
-  const codes=sc==="all"?Object.keys(C):sc==="one"?[$("one").value]:[...selected].sort();
-  if(!codes.length){alert("Tick at least one country.");return}
+  const sc=scope(),codes=sc==="all"?Object.keys(C).sort():sc==="one"?[$("one").value]:[...selected].sort();
+  if(!codes.length){alert("Tick at least one country in the left list.");return}
   const limit=Math.min(200,Math.max(1,+$("limit").value||200));
-  all=[];stopFlag=false;running=true;$("go").disabled=true;$("stop").disabled=false;$("out").innerHTML="";
+  clearResults();resetFilters(true);running=true;stopFlag=false;$("go").disabled=true;$("stop").disabled=false;
   let next=0,done=0;
   const worker=async()=>{while(!stopFlag&&next<codes.length){const c=codes[next++];let rows=await query(c,term,id,limit);
     if($("must").checked&&term&&!id)rows=rows.filter(r=>r.app.toLowerCase().includes(term.toLowerCase()));
     all.push(...rows);done++;$("bar").style.width=done/codes.length*100+"%";
-    $("status").textContent=`Checked ${done}/${codes.length} countries - ${all.length} results`;
-    if(done%5===0)render()}};
+    $("status").textContent=`Checked ${done}/${codes.length} countries - ${all.length} results`;schedule()}};
   await Promise.all([1,2,3,4].map(worker));
-  running=false;$("go").disabled=false;$("stop").disabled=true;
-  fillFilters();render();
-  $("status").textContent=`Done. ${view.length} of ${all.length} results, ${new Set(all.map(r=>r.country_code)).size} countries.`;
-}
+  running=false;$("go").disabled=false;$("stop").disabled=true;fillFilters();refresh();
+  $("status").textContent=`Done. ${view.length} of ${all.length} results, ${new Set(all.map(r=>r.country_code)).size} countries.`}
+const schedule=()=>{if(!timer)timer=setTimeout(()=>{timer=null;refresh(true)},250)};
 function fillFilters(){
-  const cats=[...new Set(all.flatMap(r=>r.categories.split(", ").filter(Boolean)))].sort();
-  $("cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join("");
-  $("ctry").innerHTML='<option value="">All countries</option>'+[...new Set(all.map(r=>r.country))].sort().map(c=>`<option>${esc(c)}</option>`).join("");}
+  $("cat").innerHTML='<option value="">All</option>'+[...new Set(all.flatMap(r=>r.categories.split(", ").filter(Boolean)))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+  $("ctry").innerHTML='<option value="">All</option>'+[...new Set(all.map(r=>r.country))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}
+fillFilters();
 
-// ---- show ----
-function render(){
-  const cat=$("cat").value,ct=$("ctry").value,df=$("dfield").value,f=$("from").value,t=$("to").value,s=$("sort").value;
-  view=all.filter(r=>(!cat||r.categories.split(", ").includes(cat))&&(!ct||r.country===ct)&&
-    (!(f||t)||(r[df]&&(!f||r[df]>=f)&&(!t||r[df]<=t))));
-  const num=["rating_count","rating"],dates=["release_date","last_update"];
-  view.sort((a,b)=>s==="rank"?(a.country_code.localeCompare(b.country_code)||a.rank-b.rank):
-    s==="app"?a.app.localeCompare(b.app):num.includes(s)?b[s]-a[s]:(b[s]||"").localeCompare(a[s]||""));
-  $("out").innerHTML=view.slice(0,shown).map(r=>`<div class="card">
-    ${r.icon_url?`<img src="${esc(r.icon_url)}" loading="lazy" alt="">`:'<div class="ph"></div>'}
-    <div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.app)}</a>
-    <div class="dev">${esc(r.developer)}</div>
-    <div>${r.categories.split(", ").filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
-    <div class="meta"><span class="tag">${esc(r.country)}</span> #${r.rank} · ★${r.rating} (${r.rating_count.toLocaleString()}) · v${esc(r.version)}<br>
-    Released ${esc(r.release_date)} · Updated ${esc(r.last_update)}</div></div></div>`).join("");
-  $("more").style.display=view.length>shown?"":"none";
-  $("more").textContent=`Show more (${view.length-shown} left)`;
-  if(!running)$("status").textContent=`Showing ${view.length} of ${all.length} results.`;
-}
-$("more").onclick=()=>{shown+=60;render()};
-["cat","ctry","dfield","from","to","sort"].forEach(i=>$(i).onchange=()=>{shown=60;render()});
-$("go").onclick=start;$("stop").onclick=()=>stopFlag=true;
-$("term").onkeydown=$("aid").onkeydown=e=>{if(e.key==="Enter")start()};
+// ---------- filter / sort / draw ----------
+function ok(r){const cat=$("cat").value,ct=$("ctry").value,f=$("from").value,t=$("to").value,d=r[$("dfield").value];
+  return(!cat||r.categories.split(", ").includes(cat))&&(!ct||r.country===ct)&&(!(f||t)||(d&&(!f||d>=f)&&(!t||d<=t)))}
+const ex=v=>v===""||v==null;
+function cmp(a,b){if(!sk)return a.country_code.localeCompare(b.country_code)||a.rank-b.rank;
+  const x=a[sk],y=b[sk];if(ex(x)||ex(y))return ex(x)&&ex(y)?0:ex(x)?1:-1;
+  return dir*(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),undefined,{numeric:true}))}
+function refresh(quiet){
+  view=all.filter(ok).sort(cmp);const vs=new Set(view);sel=new Set([...sel].filter(r=>vs.has(r)));
+  $("rows").style.height=view.length*RH+"px";$("empty").style.display=view.length?"none":"block";
+  $("empty").textContent=all.length?"No results match the filters.":"Type a keyword and press Search.";
+  draw();if(!running&&!quiet)$("status").textContent=`Showing ${view.length} of ${all.length} results, ${new Set(view.map(r=>r.country_code)).size} countries.`}
+function draw(){const w=$("wrap"),s=Math.max(0,Math.floor(w.scrollTop/RH)-4),e=Math.min(view.length,Math.ceil((w.scrollTop+w.clientHeight)/RH)+4);
+  let h="";for(let i=s;i<e;i++){const r=view[i];
+    h+=`<div class="r${sel.has(r)?" sel":""}" data-i="${i}" style="top:${i*RH}px;height:${RH}px;width:${TW}px">`+
+    COLS.map(c=>`<div class="c" style="width:${c[2]}px"${c[0]==="icon"?"":` title="${esc(r[c[0]])}"`}>${c[3]?c[3](r):esc(r[c[0]])}</div>`).join("")+"</div>"}
+  $("rows").innerHTML=h}
+let raf=0;$("wrap").onscroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};addEventListener("resize",draw);
+$("rows").onclick=e=>{if(e.target.closest("a"))return;const el=e.target.closest(".r");if(!el)return;const i=+el.dataset.i,r=view[i];
+  if(e.shiftKey&&last>=0){sel=new Set(view.slice(Math.min(i,last),Math.max(i,last)+1))}
+  else if(e.ctrlKey||e.metaKey){sel.has(r)?sel.delete(r):sel.add(r);last=i}else{sel=new Set([r]);last=i}draw()};
+$("rows").ondblclick=e=>{const el=e.target.closest(".r");if(el&&view[+el.dataset.i].link)window.open(view[+el.dataset.i].link,"_blank","noopener")};
+["cat","ctry","dfield","from","to"].forEach(i=>$(i).onchange=()=>{$("wrap").scrollTop=0;refresh()});
 
-// ---- CSV ----
-$("csv").onclick=()=>{
+// ---------- dates, clear, reset ----------
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("quick").onchange=()=>{const v=$("quick").value,t=new Date(),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};let f="",to="";
+  if(v==="Last 30 days"){f=iso(ago(30));to=iso(t)}else if(v==="Last 6 months"){f=iso(ago(182));to=iso(t)}else if(v==="Last 1 year"){f=iso(ago(365));to=iso(t)}
+  else if(v==="This year"){f=t.getFullYear()+"-01-01";to=iso(t)}else if(v==="Older than 1 year")to=iso(ago(365));
+  else if(v.startsWith("Year ")){const y=v.split(" ")[1];f=y+"-01-01";to=y+"-12-31"}
+  $("from").value=f;$("to").value=to;$("wrap").scrollTop=0;refresh()};
+$("apply").onclick=()=>{$("wrap").scrollTop=0;refresh()};
+$("cd").onclick=()=>{$("from").value=$("to").value="";$("quick").value="Any date";refresh()};
+function resetFilters(silent){$("cat").value=$("ctry").value="";$("from").value=$("to").value="";$("quick").value="Any date";$("dfield").value="release_date";if(!silent)refresh()}
+function clearResults(){all=[];view=[];sel=new Set();$("bar").style.width="0";fillFilters();refresh(true);$("status").textContent="Results cleared."}
+$("rf").onclick=()=>resetFilters();
+$("clr").onclick=()=>{stopFlag=true;clearResults()};
+$("rst").onclick=()=>{stopFlag=true;clearResults();resetFilters(true);sk=null;dir=1;drawHdr();$("term").value=$("aid").value="";$("limit").value=200;$("must").checked=false;
+  setScope("one");$("one").value="us";selected=new Set(["us"]);$("cf").value="";drawList();$("term").focus();$("status").textContent="Everything reset."};
+
+// ---------- ASOSpy installs ----------
+try{$("key").value=localStorage.getItem("asospy_key")||""}catch(e){}
+async function asPost(url,key,sid,body){
+  const h={"Content-Type":"application/json","Accept":"application/json, text/event-stream","Authorization":"Bearer "+key};if(sid.v)h["Mcp-Session-Id"]=sid.v;
+  const r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(body)});
+  if(r.status===401||r.status===403)throw new Error("ASOSpy rejected the API key (HTTP "+r.status+").");
+  if(!r.ok)throw new Error("ASOSpy error HTTP "+r.status);
+  sid.v=r.headers.get("Mcp-Session-Id")||sid.v;const t=await r.text();if(!t.trim())return null;
+  if((r.headers.get("Content-Type")||"").includes("event-stream"))return t.split("\n").filter(l=>l.startsWith("data:")&&l.slice(5).trim()).map(l=>JSON.parse(l.slice(5))).pop()||null;
+  return JSON.parse(t)}
+async function installs(){
+  const key=$("key").value.trim();if(!key){alert("Paste your ASOSpy API key first.");return}
+  const ids=[...new Set(view.map(r=>String(r.app_id)).filter(Boolean))];if(!ids.length){alert("Run a search first.");return}
+  if(ids.length>300&&!confirm(ids.length+" apps will be looked up (one request each). Continue?"))return;
+  try{$("rem").checked?localStorage.setItem("asospy_key",key):localStorage.removeItem("asospy_key")}catch(e){}
+  $("inst").disabled=true;$("status").textContent="ASOSpy: connecting...";
+  try{
+    const sid={v:null};let base=null,lastErr=null;
+    for(const u of ["/api/asospy","https://mcp.asospy.dev/api"]){try{
+      await asPost(u,key,sid,{jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"app-finder-web",version:"1.0"}}});base=u;break}
+      catch(e){if(/rejected/.test(e.message))throw e;lastErr=e}}
+    if(!base)throw new Error("Cannot reach ASOSpy from the browser (it blocks web pages). Host this page on Netlify with the included _redirects file. "+(lastErr?lastErr.message:""));
+    try{await asPost(base,key,sid,{jsonrpc:"2.0",method:"notifications/initialized"})}catch(e){}
+    const out={};let n=0,q=0;
+    const one=async()=>{while(q<ids.length){const id=ids[q++];try{
+      const resp=await asPost(base,key,sid,{jsonrpc:"2.0",id:100+q,method:"tools/call",params:{name:"get_app_detail",arguments:{app:id,store:"ios"}}});
+      if(resp&&resp.error)throw new Error(resp.error.message||"ASOSpy error");
+      const text=((resp&&resp.result&&resp.result.content)||[]).map(c=>c.text||"").join("");let o;try{o=JSON.parse(text)}catch(e){o=null}
+      if(o&&o.error&&o.error.code==="UNAUTHORIZED")throw new Error(o.error.message||"ASOSpy: not authorised (paid plan needed).");
+      if(o&&!o.error){const d=o.data||o;out[id]={installs:d.installs,daily_installs:d.dailyInstalls,monthly_installs:d.monthlyInstalls}}
+      }catch(e){if(/rejected|authorised/.test(e.message))throw e}
+      $("status").textContent=`ASOSpy: ${++n}/${ids.length} apps...`}};
+    await Promise.all([1,2,3].map(one));
+    for(const r of all){const d=out[String(r.app_id)];if(d)for(const k of ["installs","daily_installs","monthly_installs"])r[k]=d[k]??""}
+    refresh(true);$("status").textContent=`Installs added for ${Object.keys(out).length} of ${ids.length} apps (ASOSpy estimates, worldwide).`;
+  }catch(e){$("status").textContent="ASOSpy: "+e.message;alert("ASOSpy: "+e.message)}
+  $("inst").disabled=false}
+$("inst").onclick=installs;
+
+// ---------- export / copy / keys ----------
+function exportCsv(){
   if(!view.length){alert("Run a search first.");return}
   const keys=Object.keys(view[0]),q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const csv="\ufeff"+[keys.join(",")].concat(view.map(r=>keys.map(k=>q(r[k])).join(","))).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-  a.download=($("term").value.trim()||"apps")+".csv";a.click();};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=($("term").value.trim()||"apps")+".csv";a.click()}
+$("csv").onclick=exportCsv;$("go").onclick=start;$("stop").onclick=()=>stopFlag=true;
+const typing=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+addEventListener("keydown",e=>{const m=e.ctrlKey||e.metaKey;
+  if(e.key==="Enter"&&["term","aid","limit"].includes(document.activeElement.id))start();
+  else if(e.key==="Escape")stopFlag=true;
+  else if(m&&e.key==="s"){e.preventDefault();exportCsv()}
+  else if(m&&e.key==="l"){e.preventDefault();$("term").focus();$("term").select()}
+  else if(m&&e.key==="f"){e.preventDefault();$("cf").focus()}
+  else if(m&&e.key==="a"&&!typing()){e.preventDefault();sel=new Set(view);draw()}
+  else if(m&&e.key==="c"&&!typing()&&sel.size&&!String(getSelection())){e.preventDefault();
+    navigator.clipboard.writeText([...sel].map(r=>r.link).join("\n"));$("status").textContent=`Copied ${sel.size} link(s).`}});
 </script>
 </body>
 </html>
